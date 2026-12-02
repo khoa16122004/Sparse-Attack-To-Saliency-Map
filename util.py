@@ -13,6 +13,7 @@ from explain_method import (
     grad_cam,
     xgrad_cam,
     raw_attention,
+    attention_rollout,
     attention_grad,
     layer_cam,
 )
@@ -113,6 +114,8 @@ def get_explainable_method(method_name):
         explain_method = xgrad_cam
     elif method_name == "raw_attention":
         explain_method = raw_attention
+    elif method_name == "attention_rollout":
+        explain_method = attention_rollout
     elif method_name == "attention_grad":
         explain_method = attention_grad
     elif method_name == "layer_cam":
