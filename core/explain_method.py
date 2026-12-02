@@ -919,71 +919,66 @@ def raw_attention(model, input_tensor, normalize, target_class=None, model_name=
     return saliency.detach(), output_logits
 
 
+def _validate_vit_attentions(attentions, batch_size):
+    if not isinstance(attentions, (tuple, list)) or not attentions:
+        raise ValueError("The ViT model did not return attention tensors.")
+    shape = attentions[0].shape if torch.is_tensor(attentions[0]) else None
+    if (
+        shape is None or len(shape) != 4 or shape[0] != batch_size
+        or shape[1] == 0 or shape[2] <= 1 or shape[2] != shape[3]
+        or any(
+            not torch.is_tensor(attn) or attn.ndim != 4
+            or attn.shape[0] != batch_size or attn.shape[1] == 0
+            or attn.shape[2:] != shape[2:]
+            for attn in attentions
+        )
+    ):
+        raise ValueError("Expected matching B x heads x tokens x tokens attention tensors for all layers.")
+
+
+def attention_rollout(model, input_tensor, normalize, target_class=None, model_name=None):
+    if not _is_vit_model(model, model_name) or _is_swin_model(model, model_name):
+        raise ValueError("Attention rollout requires a ViT with a CLS token.")
+
+    x = input_tensor.clone().detach()
+    with torch.no_grad():
+        logits, attentions = _forward_with_attentions(model, normalize(x))
+        _validate_vit_attentions(attentions, x.shape[0])
+
+        identity = torch.eye(attentions[0].shape[-1], device=attentions[0].device, dtype=attentions[0].dtype)
+        joint = identity.unsqueeze(0).expand(x.shape[0], -1, -1)
+        for attn in attentions:
+            layer = attn.mean(dim=1) + identity
+            layer = layer / layer.sum(dim=-1, keepdim=True)
+            joint = layer @ joint
+
+        saliency = _tokens_to_map(joint[:, 0, 1:], x.shape[0], x.shape[-2:])
+    return saliency.detach(), logits.detach()
+
+
 def attention_grad(model, input_tensor, normalize, target_class=None, model_name=None):
-    if not _supports_attention_saliency(model, model_name):
-        raise ValueError("attention_grad only supports ViT/Swin models.")
+    if not _is_vit_model(model, model_name) or _is_swin_model(model, model_name):
+        raise ValueError("Attention gradient requires a ViT with a CLS token.")
 
-    model.zero_grad()
-    x = input_tensor.clone().detach().requires_grad_(True)
-
-    if _is_swin_model(model, model_name):
-        logits, feat_map = _forward_torchvision_swin_with_feature_map(model, normalize(x))
-        output_logits = logits
+    with torch.enable_grad():
+        x = input_tensor.clone().detach().requires_grad_(True)
+        logits, attentions = _forward_with_attentions(model, normalize(x))
+        _validate_vit_attentions(attentions, x.shape[0])
         target_class = _prepare_target_class(logits, target_class)
         score = logits.gather(1, target_class.view(-1, 1)).sum()
 
-        grad = torch.autograd.grad(score, feat_map, retain_graph=True, allow_unused=True)[0]
-        if grad is None:
-            raise ValueError("Could not compute gradients from logits to Swin feature map.")
+        if not score.requires_grad or any(not attn.requires_grad for attn in attentions):
+            raise ValueError("All attention tensors must be differentiable and connected to logits.")
+        grads = torch.autograd.grad(score, attentions, allow_unused=True)
+        if any(grad is None for grad in grads):
+            raise ValueError("All attention tensors must be differentiable and connected to logits.")
 
-        # Rollout-style fallback for Swin: gradient-weighted final token map.
-        saliency = (feat_map * grad).sum(dim=1).clamp(min=0)
-        saliency = F.interpolate(
-            saliency.unsqueeze(1),
-            size=x.shape[-2:],
-            mode="bilinear",
-            align_corners=False,
-        ).squeeze(1)
-        saliency = saliency / (saliency.mean(dim=(1, 2), keepdim=True) + 1e-8)
-        return saliency.detach(), output_logits.detach()
-
-    logits, attentions = _forward_with_attentions(model, normalize(x))
-    output_logits = logits
-    target_class = _prepare_target_class(logits, target_class)
-    score = logits.gather(1, target_class.view(-1, 1)).sum()
-
-    cams = []
-    for attn in attentions:
-        grad = torch.autograd.grad(score, attn, retain_graph=True, allow_unused=True)[0]
-        if grad is None:
-            continue
-
-        # Gradient-weighted attention, averaged across heads.
-        cam = (attn * grad).clamp(min=0).mean(dim=1)  # B x num_tokens x num_tokens
-        cams.append(cam)
-
-    if not cams:
-        raise ValueError(
-            "Attention tensors are not connected to logits for gradient computation. "
-            "Use a ViT implementation with differentiable returned attentions."
-        )
-
-    rollout = torch.eye(cams[0].shape[-1], device=x.device).unsqueeze(0)
-    rollout = rollout.repeat(x.shape[0], 1, 1)
-
-    for cam in cams:
-        cam = cam + torch.eye(cam.shape[-1], device=x.device)
-        cam = cam / (cam.sum(dim=-1, keepdim=True) + 1e-8)
-        rollout = cam @ rollout
-
-    cls_to_patches = rollout[:, 0, 1:]
-    saliency = _tokens_to_map(
-        cls_to_patches,
-        batch_size=x.shape[0],
-        out_hw=x.shape[-2:],
-    )
-
-    return saliency.detach(), output_logits.detach()
+        cls_to_patches = torch.stack([
+            (attn * grad).clamp(min=0).mean(dim=1)[:, 0, 1:]
+            for attn, grad in zip(attentions, grads)
+        ]).mean(dim=0)
+        saliency = _tokens_to_map(cls_to_patches, x.shape[0], x.shape[-2:])
+    return saliency.detach(), logits.detach()
 
 
 

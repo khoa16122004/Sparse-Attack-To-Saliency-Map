@@ -50,7 +50,7 @@ def parse_args():
         "--model-name",
         type=str,
         default=None,
-        help="Model name override. If omitted, inferred from selection filename",
+        help="Torchvision model name (e.g. vit_l_16). If omitted, inferred from selection filename",
     )
     parser.add_argument(
         "--num_sample",
@@ -93,6 +93,7 @@ def parse_args():
             "input_gradient",
             "grad_cam",
             "raw_attention",
+            "attention_rollout",
             "xgrad_cam",
             'layer_cam',
             "attention_grad",
