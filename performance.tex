@@ -1,0 +1,101 @@
+\begin{table*}[t]
+\centering
+\caption{Attack performance of different explanation methods across CNN and ViT models. We report attack success rate (ASR) $\uparrow$, Spearman's rank-order correlation (SRO) $\downarrow$, and H-Score $\uparrow$. Each seed is averaged over its samples first; results are the equally weighted mean with sample standard deviation as a lower-right subscript across seeds (available seeds per cell: 5). The best mean for each explainer, model, and metric is in \textbf{bold}.}
+\label{tab:attack_performance}
+\textit{CNN models}\\[0.1cm]
+\resizebox{0.8\textwidth}{!}{
+\begin{tabular}{ll|ccc|ccc|ccc}
+\toprule
+\multirow{2}{*}{Explain}
+& \multirow{2}{*}{Algorithm}
+& \multicolumn{3}{c|}{ResNet-18}
+& \multicolumn{3}{c|}{VGG-16}
+& \multicolumn{3}{c}{DenseNet-121} \\
+\cmidrule(lr){3-5}
+\cmidrule(lr){6-8}
+\cmidrule(lr){9-11}
+& & ASR $\uparrow$ & SRO $\downarrow$ & H-Score $\uparrow$
+  & ASR $\uparrow$ & SRO $\downarrow$ & H-Score $\uparrow$
+  & ASR $\uparrow$ & SRO $\downarrow$ & H-Score $\uparrow$ \\
+\midrule
+
+\multirow{4}{*}{Simple Gradient}
+& GASS ($\lambda=0.0$) & $0.202_{0.028}$ & $\mathbf{0.399_{0.002}}$ & $0.301_{0.031}$ & $0.320_{0.007}$ & $\mathbf{0.385_{0.005}}$ & $0.421_{0.006}$ & $0.136_{0.021}$ & $\mathbf{0.373_{0.002}}$ & $0.223_{0.028}$ \\
+& GASS ($\lambda=0.5$) & $\mathbf{0.924_{0.013}}$ & $0.488_{0.001}$ & $0.659_{0.004}$ & $0.926_{0.011}$ & $0.488_{0.003}$ & $0.660_{0.003}$ & $0.872_{0.004}$ & $0.462_{0.002}$ & $0.666_{0.002}$ \\
+& GASS ($\lambda=1.0$) & $0.918_{0.008}$ & $0.491_{0.003}$ & $0.655_{0.002}$ & $\mathbf{0.932_{0.008}}$ & $0.490_{0.001}$ & $0.660_{0.002}$ & $\mathbf{0.874_{0.011}}$ & $0.463_{0.003}$ & $0.665_{0.005}$ \\
+& \textbf{Ours} & $0.880_{0.010}$ & $0.414_{0.003}$ & $\mathbf{0.704_{0.003}}$ & $0.868_{0.004}$ & $0.407_{0.002}$ & $\mathbf{0.705_{0.002}}$ & $0.788_{0.022}$ & $0.393_{0.002}$ & $\mathbf{0.686_{0.009}}$ \\
+\midrule
+
+\multirow{4}{*}{Input $\odot$ Gradient}
+& GASS ($\lambda=0.0$) & $0.204_{0.022}$ & $\mathbf{0.528_{0.001}}$ & $0.284_{0.021}$ & $0.302_{0.028}$ & $\mathbf{0.478_{0.003}}$ & $0.382_{0.021}$ & $0.150_{0.014}$ & $\mathbf{0.483_{0.003}}$ & $0.232_{0.017}$ \\
+& GASS ($\lambda=0.5$) & $\mathbf{0.920_{0.010}}$ & $0.596_{0.001}$ & $0.561_{0.002}$ & $0.924_{0.005}$ & $0.561_{0.001}$ & $0.595_{0.001}$ & $\mathbf{0.882_{0.008}}$ & $0.571_{0.002}$ & $0.578_{0.004}$ \\
+& GASS ($\lambda=1.0$) & $0.918_{0.008}$ & $0.598_{0.001}$ & $0.559_{0.001}$ & $\mathbf{0.932_{0.008}}$ & $0.561_{0.001}$ & $0.597_{0.003}$ & $0.874_{0.011}$ & $0.573_{0.001}$ & $0.574_{0.003}$ \\
+& \textbf{Ours} & $0.884_{0.015}$ & $0.541_{0.003}$ & $\mathbf{0.604_{0.003}}$ & $0.868_{0.015}$ & $0.497_{0.003}$ & $\mathbf{0.637_{0.003}}$ & $0.790_{0.017}$ & $0.504_{0.002}$ & $\mathbf{0.609_{0.005}}$ \\
+\midrule
+
+\multirow{4}{*}{GradCAM}
+& GASS ($\lambda=0.0$) & $0.398_{0.008}$ & $\mathbf{0.521_{0.019}}$ & $0.434_{0.008}$ & $0.350_{0.026}$ & $\mathbf{0.199_{0.012}}$ & $0.487_{0.027}$ & $0.270_{0.016}$ & $\mathbf{0.646_{0.010}}$ & $0.306_{0.013}$ \\
+& GASS ($\lambda=0.5$) & $\mathbf{0.918_{0.008}}$ & $0.861_{0.004}$ & $0.242_{0.006}$ & $0.928_{0.011}$ & $0.567_{0.008}$ & $0.590_{0.009}$ & $\mathbf{0.886_{0.011}}$ & $0.901_{0.008}$ & $0.177_{0.013}$ \\
+& GASS ($\lambda=1.0$) & $\mathbf{0.918_{0.008}}$ & $0.881_{0.013}$ & $0.211_{0.021}$ & $\mathbf{0.932_{0.008}}$ & $0.603_{0.008}$ & $0.557_{0.009}$ & $0.874_{0.011}$ & $0.918_{0.004}$ & $0.149_{0.007}$ \\
+& \textbf{Ours} & $0.894_{0.017}$ & $0.619_{0.012}$ & $\mathbf{0.534_{0.013}}$ & $0.862_{0.011}$ & $0.207_{0.010}$ & $\mathbf{0.826_{0.007}}$ & $0.782_{0.018}$ & $0.713_{0.007}$ & $\mathbf{0.420_{0.010}}$ \\
+
+\midrule
+\multirow{4}{*}{XGradCAM}
+& GASS ($\lambda=0.0$) & $0.400_{0.010}$ & $\mathbf{0.521_{0.019}}$ & $0.436_{0.011}$ & $0.390_{0.034}$ & $0.266_{0.013}$ & $0.509_{0.031}$ & $0.092_{0.020}$ & $0.183_{0.059}$ & $0.165_{0.034}$ \\
+& GASS ($\lambda=0.5$) & $\mathbf{0.918_{0.008}}$ & $0.861_{0.004}$ & $0.242_{0.006}$ & $0.928_{0.008}$ & $0.587_{0.007}$ & $0.572_{0.006}$ & $0.824_{0.019}$ & $0.093_{0.016}$ & $\mathbf{0.864_{0.013}}$ \\
+& GASS ($\lambda=1.0$) & $\mathbf{0.918_{0.008}}$ & $0.881_{0.013}$ & $0.211_{0.021}$ & $\mathbf{0.932_{0.008}}$ & $0.621_{0.011}$ & $0.539_{0.013}$ & $\mathbf{0.874_{0.011}}$ & $0.283_{0.033}$ & $0.788_{0.024}$ \\
+& \textbf{Ours} & $0.894_{0.017}$ & $0.619_{0.011}$ & $\mathbf{0.534_{0.011}}$ & $0.868_{0.016}$ & $\mathbf{0.252_{0.014}}$ & $\mathbf{0.803_{0.011}}$ & $0.772_{0.015}$ & $\mathbf{0.086_{0.038}}$ & $0.836_{0.013}$ \\
+
+\bottomrule
+\end{tabular}
+}
+
+\vspace{0.5cm}
+\textit{ViT models}\\[0.1cm]
+\resizebox{0.8\textwidth}{!}{
+\begin{tabular}{ll|ccc|ccc|ccc}
+\toprule
+\multirow{2}{*}{Explain}
+& \multirow{2}{*}{Algorithm}
+& \multicolumn{3}{c|}{ViT-B-32}
+& \multicolumn{3}{c|}{ViT-B-16}
+& \multicolumn{3}{c}{Swin-V2} \\
+\cmidrule(lr){3-5}
+\cmidrule(lr){6-8}
+\cmidrule(lr){9-11}
+& & ASR $\uparrow$ & SRO $\downarrow$ & H-Score $\uparrow$
+  & ASR $\uparrow$ & SRO $\downarrow$ & H-Score $\uparrow$
+  & ASR $\uparrow$ & SRO $\downarrow$ & H-Score $\uparrow$ \\
+\midrule
+
+\multirow{4}{*}{Raw Attention}
+& GASS ($\lambda=0.0$) & $0.038_{0.008}$ & $\mathbf{0.613_{0.015}}$ & $0.069_{0.014}$ & -- & -- & -- & -- & -- & -- \\
+& GASS ($\lambda=0.5$) & $0.366_{0.011}$ & $0.773_{0.003}$ & $0.280_{0.005}$ & -- & -- & -- & -- & -- & -- \\
+& GASS ($\lambda=1.0$) & $\mathbf{0.370_{0.014}}$ & $0.821_{0.006}$ & $0.241_{0.005}$ & -- & -- & -- & -- & -- & -- \\
+& \textbf{Ours} & $0.268_{0.019}$ & $0.694_{0.008}$ & $\mathbf{0.285_{0.009}}$ & -- & -- & -- & -- & -- & -- \\
+\midrule
+
+\multirow{4}{*}{Attention Rollout}
+& GASS ($\lambda=0.0$) & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& GASS ($\lambda=0.5$) & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& GASS ($\lambda=1.0$) & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& \textbf{Ours} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+
+\multirow{4}{*}{Attention Flow}
+& GASS ($\lambda=0.0$) & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& GASS ($\lambda=0.5$) & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& GASS ($\lambda=1.0$) & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& \textbf{Ours} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+
+\multirow{4}{*}{Partial LRP}
+& GASS ($\lambda=0.0$) & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& GASS ($\lambda=0.5$) & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& GASS ($\lambda=1.0$) & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& \textbf{Ours} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+
+\bottomrule
+\end{tabular}
+}
+\end{table*}

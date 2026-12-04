@@ -304,11 +304,27 @@ class CombinedLocalizationTests(unittest.TestCase):
             with self.subTest(local=local), self.assertRaises(ValueError):
                 tables.attach_localization(records, local)
 
-    def test_clean_iou_cannot_differ_across_approaches(self):
+    def test_differing_clean_iou_keeps_first_and_warns(self):
         records = [faith_record(1, "a", weight, 0.7) for weight in (0.0, None)]
         localization = [self.localization(record) for record in records]
         localization[1]["clean_iou"] = 0.9
         joined = tables.attach_localization(records, localization)
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            cells = next(iter(tables.faithfulness_groups(joined, include_iou=True).values()))
+        stats = tables.summarize_cells(cells, ("iou",))
+        self.assertAlmostEqual(
+            stats[("resnet18", "simple_gradient", "clean")]["iou"]["mean"], 0.4,
+        )
+        self.assertIn("clean IoU differed for 1 duplicated clean", stderr.getvalue())
+        self.assertIn("0.500000", stderr.getvalue())
+
+    def test_clean_iou_present_on_one_side_only_is_rejected(self):
+        records = [faith_record(1, "a", weight, 0.7) for weight in (0.0, None)]
+        joined = tables.attach_localization(
+            copy.deepcopy(records), [self.localization(record) for record in records],
+        )
+        joined[1]["maps"]["clean"].pop("iou")
         with self.assertRaisesRegex(ValueError, "Inconsistent clean IoU"):
             tables.faithfulness_groups(joined, include_iou=True)
 

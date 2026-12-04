@@ -40,7 +40,7 @@ def parse_args():
     parser.add_argument("--history-chart-output", type=str, default=None, help="Base path used to derive *_margin and *_saliency chart files")
     parser.add_argument("--margin-chart-output", type=str, default=None, help="Path to save margin score chart")
     parser.add_argument("--saliency-chart-output", type=str, default=None, help="Path to save saliency score chart")
-    parser.add_argument("--model", type=str, default="resnet50", help="Torchvision model name")
+    parser.add_argument("--model", type=str, default="resnet50", help="Torchvision model name, e.g. vit_l_16")
     parser.add_argument("--label", type=int, default=None, help="True label index. If omitted, uses model prediction")
     parser.add_argument(
         "--explain-method",
@@ -52,6 +52,7 @@ def parse_args():
             "input_gradient",
             "grad_cam",
             "raw_attention",
+            "attention_rollout",
             "attention_grad",
         ],
         help="Saliency explanation method",

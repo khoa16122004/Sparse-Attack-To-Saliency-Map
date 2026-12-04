@@ -28,13 +28,13 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Sparse attack + insertion/deletion on the perturbation map")
     parser.add_argument("--image", type=str, required=True, help="Path to input image")
     parser.add_argument("--output-dir", type=str, default="perturbation_causal_output", help="Folder to save all results")
-    parser.add_argument("--model", type=str, default="resnet50", help="Torchvision model name")
+    parser.add_argument("--model", type=str, default="resnet50", help="Torchvision model name, e.g. vit_l_16")
     parser.add_argument("--label", type=int, default=None, help="True label index. If omitted, uses model prediction")
     parser.add_argument(
         "--explain-method",
         type=str,
         default="simple_gradient",
-        choices=["simple_gradient", "integrated_gradients", "input_gradient", "grad_cam", "raw_attention", "attention_grad"],
+        choices=["simple_gradient", "integrated_gradients", "input_gradient", "grad_cam", "raw_attention", "attention_rollout", "attention_grad"],
     )
     parser.add_argument("--pop-size", type=int, default=20)
     parser.add_argument("--iterations", type=int, default=50)

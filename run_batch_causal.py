@@ -52,7 +52,7 @@ class SoftmaxModel(nn.Module):
 def parse_args():
     parser = argparse.ArgumentParser(description="Batch attack + causal metrics runner")
     parser.add_argument("--selection-file", type=str, default=None)
-    parser.add_argument("--model-name", type=str, default=None)
+    parser.add_argument("--model-name", type=str, default=None, help="Torchvision model name, e.g. vit_l_16")
     parser.add_argument("--num_sample", type=int, default=None)
     parser.add_argument("--imagenet-val-root", type=str, default=DEFAULT_IMAGENET_VAL_ROOT)
     parser.add_argument("--replace-from-root", type=str, default=DEFAULT_REMOTE_VAL_ROOT)
@@ -69,6 +69,7 @@ def parse_args():
             "input_gradient",
             "grad_cam",
             "raw_attention",
+            "attention_rollout",
             "attention_grad",
         ],
     )
